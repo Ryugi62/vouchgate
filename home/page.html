@@ -182,7 +182,7 @@ const WAIT='<div class="note wait">This demo uses a free model quota. In a busy 
 const CUT=(f,why)=>`<div class="note wait rec">${why} You are watching a real run of the same agents, saved on Dec 24, 2026.<br><button class="lnk" data-f="${f}">Try live again</button></div>`;
 async function live(f){const me=++run;if(stop)stop.abort();stop=new AbortController();begin(f,false);
  const t0=Date.now();sec=0;const t=setInterval(()=>{if(me!==run||S.done||S.rec)return clearInterval(t);sec=Math.floor((Date.now()-t0)/1000);status()},250);
- follow=true;$('#run').scrollIntoView({block:'start'});
+ follow=true;toTop();
  const cut=await liveRun({fetch:(...a)=>fetch(...a),fault:!!f,signal:stop.signal,onEvent:show,onWaiting:b=>{b?note('Waiting for the model',WAIT):note('','');chase()}});
  if(me!==run)return;if(cut)return replay(f,me,cutText(cut,S.i+1));end()}
 async function replay(f,me,why){begin(f,true);note('This is a recording, not a live run',CUT(f,why));toTop();

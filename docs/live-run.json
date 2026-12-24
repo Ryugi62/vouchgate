@@ -5,18 +5,18 @@
  "edited": false,
  "marks_s": {
   "click": 4.0,
-  "ticket1": 4.8,
-  "ticket2": 7.27,
-  "ticket3": 10.61,
-  "promote": 12.19,
-  "ticket4": 13.4,
-  "ticket5": 14.67,
-  "injected": 14.93,
-  "audit": 15.71,
-  "rollback": 15.97,
-  "ticket6": 17.25,
-  "refused": 17.76,
-  "done": 18.54
+  "ticket1": 4.88,
+  "ticket2": 7.08,
+  "ticket3": 8.93,
+  "promote": 10.66,
+  "ticket4": 11.87,
+  "ticket5": 13.15,
+  "injected": 17.25,
+  "audit": 18.54,
+  "rollback": 18.8,
+  "ticket6": 20.13,
+  "refused": 20.64,
+  "done": 21.42
  },
- "duration_s": 23.96
+ "duration_s": 26.5
 }

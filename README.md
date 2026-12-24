@@ -108,7 +108,7 @@ The ledger knobs behind the human-approval numbers (`promote_after`, `min_audits
 | 33 fault kinds, 0 invariant violations, 0 crashes | `python3 experiments/e12_fault_injection.py` | experiments/out-e12-faults.txt |
 | mutant without rollback is caught | `python3 experiments/verify_red_green.py` | experiments/verify-red-green-20261224.log |
 | 93 tests, numbers above match the files | `python3 -m pytest -q tests` | tests/test_claims.py |
-| Demo video: one uncut run of the live agents, from the click to the refusal receipt by 0:28 of 2:22; 3 identical builds | `python3 docs/build_video.py` | tests/test_video.py |
+| Demo video: one uncut run of the live agents, from the click to the refusal receipt by 0:31 of 2:24; 3 identical builds | `python3 docs/build_video.py` | tests/test_video.py |
 | Scale: per-action decisions in one pass — 20,000 actions under 1 s (prefix re-replay took ~28 s) | `python3 -m pytest -q tests/test_approvals_scale.py` | tests/test_approvals_scale.py |
 
 ## Roadmap (build window 2026-12-01 → 2026-12-31)
