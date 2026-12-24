@@ -1,0 +1,37 @@
+# SPEC — agent autonomy budgets that also budget the verifier
+
+Written 2026-12-17 (KST), inside the build window (2026-12-01 → 2026-12-31). Translated from Korean to English on 2026-12-24.
+
+## 1. Purpose
+In multi-agent systems that touch money or data, a verifier agent that wrongly grants "success" silently widens permissions. VouchGate measures the verifier's own false-pass rate through later audits, revokes the approval right of a verifier that exceeds its budget, and retroactively rolls back the permission increases that verifier approved.
+
+## 2. Ubiquitous language (same names as the code in domain/ledger.py)
+- agent: does the work. Its permission `level` starts at 0.
+- verifier: an agent or code that returns PASS/FAIL (`verdict_pass`) on a result.
+- audited: a sample where the verdict is compared with ground truth (`truth_pass`) from a deterministic re-run or a real state lookup.
+- false-pass rate: share of audited PASS verdicts whose ground truth is FAIL.
+- verifier_budget: upper limit on the false-pass rate. Exceeding it with at least `min_audits` audits revokes the verifier.
+- promote / demote / rollback: rollback cancels every active promotion approved by a revoked verifier and lowers the levels.
+
+## 3. Numeric success conditions
+1. Ledger tests pass, and a mutant without retroactive rollback fails. **Met**: currently 67 passed (all of tests/); the mutant fails 9 tests (`python3 experiments/verify_red_green.py`, experiments/verify-red-green-20261224.log).
+2. Retroactive rollback fires at least once on a replayed event stream. **Met**: 1 (experiments/out-e5.txt; synthetic injected errors, format-checking code verifier).
+3. Real-model verifier false-pass rate measured on at least 75 audited PASS verdicts, 95% upper bound ≤ 5%. **Met**: 78 audited PASS (E2 30 + E6 48), 0 false passes, one-sided 95% upper bound 3.77% (experiments/out-e6.txt). Errors were injected; worker and verifier are the same model family.
+4. Against the fixed-limit + human-approval baseline on the same stream: 0 over-limit runs, and the reduction in human approvals is measured. **Met**: real-model stream 105 → 30 (71.4% fewer), rollback stream 45 → 27 (40.0% fewer), 0 over-limit autonomous runs in both (experiments/out-e7.txt). The 0 is guaranteed by the ledger rule, so it is not independent evidence; every action is assumed to need level 1.
+5. Over-limit payments are refused before execution, with at least 1 receipt. **Met**: 9 synthetic requests of 60,000 KRW replayed at the levels of the E5 stream gave 8 refusal receipts and 1 approval (experiments/out-e8-receipts.jsonl).
+6. A judge can see the results of 1–5 without a key or login. **Met**: one static page, console/index.html, built by console/build_console.py. How quickly a new reader understands it has not been measured.
+
+## 4. Given / When / Then
+- G: verifier v approved a promotion of agent a. W: later audits push v's false-pass rate over budget. T: v is revoked, that promotion is cancelled, and `rollbacks` grows by 1 (tests/test_ledger.py::test_verifier_over_budget_loses_right_and_rolls_back_its_promotions).
+- G: a revoked verifier. W: it issues a new PASS. T: the PASS does not count toward promotion.
+- G: an agent's failures reach `demote_after`. W: the last failure. T: the level drops by 1, never below 0.
+- G: fewer than `min_audits` audits. W: there is a false pass. T: no revocation, to avoid overreacting to a small sample.
+
+## 5. Non-goals
+- Undoing irreversible external actions such as a payment already made. Rollback only withdraws permissions; payments are stopped by the limit check before execution.
+- Training or fine-tuning the verifier.
+- Removing human review. Audit samples come from humans or deterministic re-runs.
+
+## 6. Honesty rules
+- Every number is labelled: naturally occurring real-model result, synthetic injected error, or code verifier.
+- Naturally wrong answers from the real-model worker so far: 0/45, 0/30 and 0/30 (E2, E3, E4). No naturally occurring false pass has been observed yet.

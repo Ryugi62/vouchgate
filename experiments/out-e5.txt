@@ -1,0 +1,11 @@
+v_fmt: tasks=23 pass=23 false_accept=7
+v_llm: tasks=22 pass=14 false_accept=0
+revoked ['v_fmt'] rollbacks 1 levels {'w0': 2, 'w2': 2, 'w1': 0}
+('promote', 6, 'w0', 'v_fmt')
+('revoke', 8, 'v_fmt', 5, 1)
+('promote', 11, 'w2', 'v_llm')
+('demote', 13, 'w1')
+('promote', 21, 'w0', 'v_llm')
+('promote', 29, 'w2', 'v_llm')
+('demote', 31, 'w1')
+('promote', 39, 'w0', 'v_llm')

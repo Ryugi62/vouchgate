@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_ledger.py _____________________
+ImportError while importing test module '/private/tmp/zyr-red/tests/test_ledger.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_ledger.py:1: in <module>
+    from domain.ledger import replay
+E   ModuleNotFoundError: No module named 'domain'
+=========================== short test summary info ============================
+ERROR tests/test_ledger.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.16s
+rc=2

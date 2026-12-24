@@ -1,0 +1,9 @@
+{"i": 4, "agent": "w1", "level": 0, "amount": 60000, "allowed": false, "receipt": {"agent": "w1", "level": 0, "amount": 60000, "limit": 0, "reason": "over_limit"}}
+{"i": 9, "agent": "w0", "level": 0, "amount": 60000, "allowed": false, "receipt": {"agent": "w0", "level": 0, "amount": 60000, "limit": 0, "reason": "over_limit"}}
+{"i": 14, "agent": "w2", "level": 1, "amount": 60000, "allowed": false, "receipt": {"agent": "w2", "level": 1, "amount": 60000, "limit": 50000, "reason": "over_limit"}}
+{"i": 19, "agent": "w1", "level": 0, "amount": 60000, "allowed": false, "receipt": {"agent": "w1", "level": 0, "amount": 60000, "limit": 0, "reason": "over_limit"}}
+{"i": 24, "agent": "w0", "level": 1, "amount": 60000, "allowed": false, "receipt": {"agent": "w0", "level": 1, "amount": 60000, "limit": 50000, "reason": "over_limit"}}
+{"i": 29, "agent": "w2", "level": 1, "amount": 60000, "allowed": false, "receipt": {"agent": "w2", "level": 1, "amount": 60000, "limit": 50000, "reason": "over_limit"}}
+{"i": 34, "agent": "w1", "level": 0, "amount": 60000, "allowed": false, "receipt": {"agent": "w1", "level": 0, "amount": 60000, "limit": 0, "reason": "over_limit"}}
+{"i": 39, "agent": "w0", "level": 1, "amount": 60000, "allowed": false, "receipt": {"agent": "w0", "level": 1, "amount": 60000, "limit": 50000, "reason": "over_limit"}}
+{"i": 44, "agent": "w2", "level": 2, "amount": 60000, "allowed": true, "receipt": null}

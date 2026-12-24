@@ -1,0 +1,14 @@
+A promote_after=3 min_audits=5: reduction 40.0% · over-limit autonomous 0 · rollbacks 1
+A promote_after=3 min_audits=10: reduction 53.3% · over-limit autonomous 0 · rollbacks 3
+A promote_after=5 min_audits=5: reduction 35.6% · over-limit autonomous 0 · rollbacks 0
+A promote_after=5 min_audits=10: reduction 11.1% · over-limit autonomous 0 · rollbacks 2
+A promote_after=8 min_audits=5: reduction 8.9% · over-limit autonomous 0 · rollbacks 0
+A promote_after=8 min_audits=10: reduction 22.2% · over-limit autonomous 0 · rollbacks 0
+A range over 6 settings: 8.9% .. 53.3%
+B promote_after=3 min_audits=5: reduction 77.1% · over-limit autonomous 0 · rollbacks 0
+B promote_after=3 min_audits=10: reduction 77.1% · over-limit autonomous 0 · rollbacks 0
+B promote_after=5 min_audits=5: reduction 71.4% · over-limit autonomous 0 · rollbacks 0
+B promote_after=5 min_audits=10: reduction 71.4% · over-limit autonomous 0 · rollbacks 0
+B promote_after=8 min_audits=5: reduction 62.9% · over-limit autonomous 0 · rollbacks 0
+B promote_after=8 min_audits=10: reduction 62.9% · over-limit autonomous 0 · rollbacks 0
+B range over 6 settings: 62.9% .. 77.1%

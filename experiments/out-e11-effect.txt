@@ -1,0 +1,3 @@
+low: N=0 actions/month x r=62.9% x m=1 min x c=30 USD/h = 0 USD/month
+base: N=1000 actions/month x r=71.4% x m=2 min x c=50 USD/h = 1190 USD/month
+high: N=5000 actions/month x r=77.1% x m=5 min x c=80 USD/h = 25700 USD/month

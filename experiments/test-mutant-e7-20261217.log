@@ -1,0 +1,29 @@
+.F.F.                                                                    [100%]
+=================================== FAILURES ===================================
+__________________ test_rollback_sends_actions_back_to_human ___________________
+
+    def test_rollback_sends_actions_back_to_human():
+        evs = [ev(k, "w1") for k in range(5)]                       # w1 승격 (v1 승인)
+        evs += [ev(5+k, "w2", truth=False, audited=True) for k in range(3)]   # v1 잘못 통과 감사 → 박탈+소급
+        evs += [ev(8+k, "w1") for k in range(4)]                    # 되돌림 뒤 w1 행동은 다시 사람 승인
+        r = approvals(evs, promote_after=5, verifier_budget=0.2, min_audits=3)
+>       assert r["rollbacks"] == 1
+E       assert 0 == 1
+
+tests/test_approvals.py:20: AssertionError
+_____ test_verifier_over_budget_loses_right_and_rolls_back_its_promotions ______
+
+    def test_verifier_over_budget_loses_right_and_rolls_back_its_promotions():
+        # v1 passes 5 tasks -> w1 promoted; then audits find v1 false-accepted 2 of 3 audited
+        evs=[ev(k,"w1","v1",True,True,False) for k in range(5)]
+        evs+= [ev(5,"w2","v1",True,False,True), ev(6,"w2","v1",True,False,True), ev(7,"w2","v1",True,True,True)]
+        r=replay(evs, promote_after=5, verifier_budget=0.2, min_audits=3)
+        assert r["verifier_revoked"]=={"v1"}
+>       assert r["levels"]["w1"]==0          # promotion approved by v1 rolled back
+E       assert 1 == 0
+
+tests/test_ledger.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_approvals.py::test_rollback_sends_actions_back_to_human - a...
+FAILED tests/test_ledger.py::test_verifier_over_budget_loses_right_and_rolls_back_its_promotions
+2 failed, 3 passed in 0.10s

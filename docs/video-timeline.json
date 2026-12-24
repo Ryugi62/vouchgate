@@ -1,0 +1,55 @@
+{
+ "intro_end_s": 12,
+ "live_start_s": 20,
+ "live_lines": [
+  {
+   "line": "PROMOTE refund-bot -> level 1 (approved by loose-checker)",
+   "at_s": 20
+  },
+  {
+   "line": "WRONG-PASS event 3: loose-checker said PASS, ground truth FAIL",
+   "at_s": 28
+  },
+  {
+   "line": "WRONG-PASS event 5: loose-checker said PASS, ground truth FAIL",
+   "at_s": 36
+  },
+  {
+   "line": "AUDIT loose-checker: 2/5 audited PASS were wrong = 40% > budget 10%",
+   "at_s": 44
+  },
+  {
+   "line": "REVOKE loose-checker loses approval rights",
+   "at_s": 52
+  },
+  {
+   "line": "ROLLBACK 1 promotion approved by loose-checker: refund-bot level now 0",
+   "at_s": 60
+  },
+  {
+   "line": "REFUSED {\"agent\": \"refund-bot\", \"amount\": 120, \"level\": 0, \"limit\": 0, \"reason\": \"over_limit\"}",
+   "at_s": 68
+  }
+ ],
+ "duration_s": 150,
+ "takes": [
+  {
+   "take": 1,
+   "rc": 0,
+   "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
+   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+  },
+  {
+   "take": 2,
+   "rc": 0,
+   "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
+   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+  },
+  {
+   "take": 3,
+   "rc": 0,
+   "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
+   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+  }
+ ]
+}

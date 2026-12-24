@@ -1,0 +1,1 @@
+{"mask_fields": ["amount"], "tenant_key": "tenant", "zero_retention": true}
