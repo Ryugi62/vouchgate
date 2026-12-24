@@ -2,7 +2,7 @@
 
 An agent reports "refund sent", its checker says PASS, and the checker is wrong; VouchGate later catches the checker in an audit, strips its right to approve, and every promotion it approved is rolled back. For teams running multi-agent tool workflows that touch money or data: explicit guardrails that also budget the verifier, and every refused action leaves a receipt.
 
-**Quickstart (no keys, no network):** `pip install pytest && python3 -m pytest -q tests` → 67 tests green; then open `console/index.html`, or the same page live: https://ryugi62.github.io/vouchgate/console/. Runtime is the Python standard library only.
+**Quickstart (no keys, no network):** `pip install pytest python-pptx && python3 -m pytest -q tests` → 67 tests green (two of them check the video and need FFmpeg on PATH; tests that run the browser rules are skipped without Node.js); then open `console/index.html`, or the same page live: https://ryugi62.github.io/vouchgate/console/. Runtime is the Python standard library only.
 
 **Money (base case):** 1,000 actions/month × 71.4% fewer human approvals (measured on a real-model replay, experiments/out-e7.txt) × 2 min ÷ 60 × 50 USD/h ≈ 1,190 USD/month saved. Volume, minutes and wage are assumptions, so the low case 0 is possible; formula and ranges in "Effect estimate" below.
 
