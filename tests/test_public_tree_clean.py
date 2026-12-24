@@ -5,7 +5,7 @@ R = pathlib.Path(__file__).resolve().parents[1]
 BAD = {"home path": re.compile(r"/Users/|/home/[a-z]"), "email": re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),
        "openai key": re.compile(r"sk-[A-Za-z0-9_-]{20,}"), "google key": re.compile(r"AIza[0-9A-Za-z_-]{30,}"),
        "github token": re.compile(r"gh[pousr]_[A-Za-z0-9]{30,}")}
-SKIP = {".pytest_cache", "__pycache__"}
+SKIP = {".git", ".pytest_cache", "__pycache__"}
 
 
 def texts():
