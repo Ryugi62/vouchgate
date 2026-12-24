@@ -65,7 +65,7 @@ def test_overlap_claim_is_fresh_and_matches_readme():
     """sc-0166: the overlap figure must come from a run over the current repo, and README must quote it."""
     out = (X/"out-overlap.txt").read_text(); readme = (R/"README.md").read_text()
     n_file = int(re.search(r"repo 코드 줄 (\d+)", out).group(1))
-    n_now = sum(len(_code_lines(f)) for d in ("domain", "console", "tests") for f in (R/d).glob("*.py"))
+    n_now = sum(len(_code_lines(f)) for d in ("domain", "agent", "api", "console", "tests") for f in (R/d).glob("*.py"))
     assert n_file == n_now, (n_file, n_now)
     rate = re.search(r"일치율 ([\d.]+%)", out).group(1); hits = int(re.search(r"일치 (\d+) ·", out).group(1))
     assert f"line overlap with the author's older code base is {rate} ({hits} boilerplate lines" in readme

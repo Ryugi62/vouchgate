@@ -1,11 +1,11 @@
-repo 코드 줄 707 · 옛 코드 줄 집합 272784 · 일치 20 · 일치율 2.8% · 판정 ≤10% 통과
-  일치: from collections import defaultdict
+repo 코드 줄 981 · 옛 코드 줄 집합 221643 · 일치 22 · 일치율 2.2% · 판정 ≤10% 통과
   일치: if not isinstance(e, dict):
   일치: with open(path, "a", encoding="utf-8") as f:
   일치: f.write(json.dumps(e, ensure_ascii=False) + "\n")
   일치: except json.JSONDecodeError:
+  일치: with urllib.request.urlopen(req, timeout=20) as r:
+  일치: except urllib.error.HTTPError as e:
+  일치: except (OSError, ValueError):
+  일치: sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
   일치: </script></body></html>"""
   일치: from pathlib import Path
-  일치: ROOT = Path(__file__).resolve().parents[1]
-  일치: from pptx import Presentation
-  일치: assert p.returncode == 0, p.stderr

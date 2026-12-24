@@ -14,7 +14,7 @@ In multi-agent systems that touch money or data, a verifier agent that wrongly g
 - promote / demote / rollback: rollback cancels every active promotion approved by a revoked verifier and lowers the levels.
 
 ## 3. Numeric success conditions
-1. Ledger tests pass, and a mutant without retroactive rollback fails. **Met**: currently 76 passed (all of tests/); the mutant fails 9 tests (`python3 experiments/verify_red_green.py`, experiments/verify-red-green-20261224.log).
+1. Ledger tests pass, and a mutant without retroactive rollback fails. **Met**: currently 85 passed (all of tests/); the mutant fails 9 tests (`python3 experiments/verify_red_green.py`, experiments/verify-red-green-20261224.log).
 2. Retroactive rollback fires at least once on a replayed event stream. **Met**: 1 (experiments/out-e5.txt; synthetic injected errors, format-checking code verifier).
 3. Real-model verifier false-pass rate measured on at least 75 audited PASS verdicts, 95% upper bound ≤ 5%. **Met**: 78 audited PASS (E2 30 + E6 48), 0 false passes, one-sided 95% upper bound 3.77% (experiments/out-e6.txt). Errors were injected; worker and verifier are the same model family.
 4. Against the fixed-limit + human-approval baseline on the same stream: 0 over-limit runs, and the reduction in human approvals is measured. **Met**: real-model stream 105 → 30 (71.4% fewer), rollback stream 45 → 27 (40.0% fewer), 0 over-limit autonomous runs in both (experiments/out-e7.txt). The 0 is guaranteed by the ledger rule, so it is not independent evidence; every action is assumed to need level 1.
@@ -26,6 +26,15 @@ In multi-agent systems that touch money or data, a verifier agent that wrongly g
 - G: a revoked verifier. W: it issues a new PASS. T: the PASS does not count toward promotion.
 - G: an agent's failures reach `demote_after`. W: the last failure. T: the level drops by 1, never below 0.
 - G: fewer than `min_audits` audits. W: there is a false pass. T: no revocation, to avoid overreacting to a small sample.
+
+## 4b. Live agent run (added 2026-12-24)
+Purpose: a visitor can start real agents and see the ledger change their permission. Files: `agent/` (pure run loop, shop data, Gemini client), `api/run.py` (streaming endpoint).
+- G: a healthy lookup tool. W: the run ends. T: the worker reached level 1 and kept it (tests/test_live_agent.py::test_healthy_run_earns_the_level_and_keeps_it).
+- G: the lookup tool returns an outdated price for one order. W: the verifier passes the refund. T: the audit counts a false pass, the verifier is revoked, the promotion is rolled back, and the next refund is refused with limit 0.
+- G: the worker does not finish, or refunds another order. T: nothing is paid; a human gets the case.
+- G: the verifier is asked. T: its prompt contains neither the billing truth nor the fault switch.
+- G: the model is rate limited or busy. T: the other model is tried, then a wait of at most 36 seconds in total; after that the stream ends with a fixed reason code and no internal detail.
+- The visitor can only send the fault switch. The key is a server-side secret on a free quota.
 
 ## 5. Non-goals
 - Undoing irreversible external actions such as a payment already made. Rollback only withdraws permissions; payments are stopped by the limit check before execution.
