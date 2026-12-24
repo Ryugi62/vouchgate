@@ -41,6 +41,9 @@ Purpose: a visitor presses one button and sees the live run without a terminal. 
 - G: a run is streaming. T: events show at least 0.25 seconds apart; a permission change is held for 1.2 seconds; revoke and rollback show together.
 - G: no event for 8 seconds. T: "Waiting for the model" shows, and goes away on the next event.
 - G: the stream reports an error, answers with a non-200 status, ends without `done`, drops, or is silent for 90 seconds. T: the list is cleared and a saved real run plays, labelled as a recording with its date and with the reason the live run stopped. Live and recorded events are never mixed.
+- G: the page is waiting or playing a recording, and the list is scrolled, by the page or by hand. T: the clock and the notice title ("Waiting for the model", "This is a recording, not a live run") stay in view above the list.
+- G: a run or a recording ends and the visitor has not scrolled. T: the conclusion is in view, in Chromium and in WebKit.
+- The share of wrong approvals shown after a revocation is the one the checker was revoked for. Browser check of these three: `python3 tests/browser_home.py` (needs Playwright; not part of the pytest count).
 - The ticket texts and the recordings are read from `agent/` at build time; nothing is typed twice.
 
 ## 5. Non-goals

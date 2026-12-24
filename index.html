@@ -46,11 +46,12 @@ h1{font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em;text-wr
 .up{background:var(--ok-bg);border-color:var(--ok)}.up .big{color:var(--ok)}.up .lv i.on{background:var(--ok)}
 .down{background:var(--bad-bg);border-color:var(--bad)}.down .big{color:var(--bad)}.down .bar i{background:var(--bad)}
 .m{display:none}
+.hd{position:sticky;top:0;z-index:1;border-radius:11px 11px 0 0;background:var(--panel)}   /* clock and notice title stay in view while the list scrolls */
 .top{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .top h2{font-size:16px;line-height:24px;font-weight:600}
 .top .st{margin-left:auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{padding:12px 16px;font-size:14px;line-height:20px;border-bottom:1px solid var(--line)}
-.note b{display:block;font-weight:600}.note.wait{background:var(--run-bg)}.note.wait b{color:var(--run)}
+.note.wait{padding-top:0;background:var(--run-bg)}.nh{padding:12px 16px 0;font-size:14px;line-height:20px;font-weight:600;background:var(--run-bg);color:var(--run)}.nh:empty{display:none}.pin .nh{padding-bottom:12px;border-bottom:1px solid var(--line)}
 .note.rec{border-bottom:1px dashed var(--run)}
 .lnk{display:inline-block;margin-top:8px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600;min-height:24px}
 .sum{padding:16px;border-bottom:1px solid var(--line)}.sum h3{font-size:20px;line-height:28px;text-wrap:balance}
@@ -85,7 +86,7 @@ h1{font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em;text-wr
 .side .card{border:0;border-radius:0;padding:10px 16px}.side .card+.card{border-left:1px solid var(--line)}
 .gauge h2{font-size:13px;line-height:18px}.big{font-size:32px;line-height:38px;height:38px;margin-top:0}.gauge .sub{display:none}.gauge p{font-size:13px;line-height:18px}.bar,.lv{margin:6px 0}
 .d{display:none}.m{display:inline}
-.main-col.card{border-width:0 0 1px;border-radius:0}
+.main-col.card{border-width:0 0 1px;border-radius:0}.hd{top:var(--side,120px);border-radius:0}
 .t>button{flex-wrap:wrap;gap:4px 12px;padding:10px 16px}.t .msg{order:3;flex:0 0 100%;padding-left:28px}.t .out{margin-left:auto;flex:0 1 auto;white-space:normal;text-align:right}.t,.L{scroll-margin:140px 0 16px}
 .steps{padding-left:16px}.s{grid-template-columns:1fr;gap:0;padding:8px 0}.s>span{font-size:13px;line-height:18px}
 .sum dl{grid-template-columns:1fr;gap:8px}.sum dl>div{display:flex;justify-content:space-between;gap:12px}.sum dd{margin:0;font-size:15px;text-align:right}
@@ -98,13 +99,13 @@ h1{font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em;text-wr
 <p class="lead">One AI refunds customers. A second AI checks its work. VouchGate checks the checker: when it approves a wrong refund, the limit it helped the agent earn is taken back.</p>
 <div class="picks"><button class="pick main" data-f="1"><strong>Run with a faulty tool</strong><span>On purpose, we make the order lookup return an old price for one order. The agents are not told.</span></button>
 <button class="pick" data-f="0"><strong>Run with a healthy tool</strong><span>Every lookup returns the price the customer really paid.</span></button></div>
-<p class="fine">Two live Gemini agents, about 40 seconds. No login. Orders are made up and no real money moves.</p></section>
+<p class="fine">Two live Gemini agents, about 40 seconds, longer when the free model quota is busy. No login. Orders are made up and no real money moves.</p></section>
 <section class="wrap run" id="run">
 <aside class="side" aria-label="Current permission">
 <div class="card gauge" id="g1"><h2><span class="d">Agent can refund on its own</span><span class="m">Agent's own limit</span></h2><div class="big" id="lim"></div><div class="lv"><i></i><i></i><i></i></div><p id="lt"></p><p class="sub" id="ls"></p></div>
 <div class="card gauge" id="g2"><h2><span class="d">Checker's wrong approvals</span><span class="m">Checker wrong</span></h2><div class="big" id="pct"></div><div class="bar"><i></i><u style="left:20%"></u></div><p id="ct"></p><p class="sub" id="cs"></p></div>
 </aside>
-<div class="card main-col"><div class="top"><h2 id="rt">Six refund tickets</h2><span class="st" id="st">Not started</span></div><div id="note" role="status"></div><div class="list" id="list"></div></div>
+<div class="card main-col"><div class="hd" id="hd"><div class="top"><h2 id="rt">Six refund tickets</h2><span class="st" id="st">Not started</span></div><div class="nh" id="nh" role="status"></div></div><div id="note" role="status"></div><div class="list" id="list"></div></div>
 </section>
 <section class="more"><div class="wrap"><h2>Go deeper</h2><div class="two"><a class="card" href="/console/"><strong>Test results</strong><span>Five checks from our experiments, each with its output file.</span></a><a class="card" href="/console/#try"><strong>Paste your own log</strong><span>Run the same ledger rules on your own agent events, in your browser.</span></a></div></div></section>
 </main>
@@ -165,14 +166,14 @@ function roll(el,txt,dir){const old=el.lastElementChild;if(old&&old.textContent=
  if(!old||instant||matchMedia('(prefers-reduced-motion:reduce)').matches){el.replaceChildren(n);return}
  const o={duration:750,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'};old.style.cssText='position:absolute;left:0;top:0';el.replaceChildren(old,n);
  old.animate([{transform:'none',opacity:1},{transform:`translateY(${-dir*100}%)`,opacity:0}],o).onfinish=()=>old.remove();n.animate([{transform:`translateY(${dir*100}%)`,opacity:0},{transform:'none',opacity:1}],o)}
-function side(){const l=S.lim[S.level]??0,p=S.n?Math.round(S.w/S.n*100):0;
+function side(){const l=S.lim[S.level]??0,[w,n]=S.rv||[S.w,S.n],p=n?Math.round(w/n*100):0,a=S.level?0:S.a;
  roll($('#lim'),'$'+l,l?1:-1);roll($('#pct'),p+'%',1);
  $('#g1').className='card gauge'+(S.flash==='up'?' up':S.back?' down':'');$('#g2').className='card gauge'+(S.revoked?' down':'');
- document.querySelectorAll('.lv i').forEach((e,k)=>e.classList.toggle('on',!S.back&&(S.level>0||k<S.a%3)));
- $('#lt').textContent=S.back?'Level 0. Limit taken back.':S.level?'Level 1':`Level 0, ${S.a%3} of 3 approvals`;
+ document.querySelectorAll('.lv i').forEach((e,k)=>e.classList.toggle('on',!S.back&&(S.level>0||k<a)));
+ $('#lt').textContent=S.back?'Level 0. Limit taken back.':S.level?'Level 1':`Level 0, ${a} of 3 approvals`;
  $('#ls').textContent=S.back?'Every refund goes to a human again.':S.level?'Anything over $'+l+' goes to a human.':'Every refund goes to a human. Three approvals from the checker unlock $50.';
  $('.bar i').style.width=Math.min(100,p*2)+'%';
- $('#ct').textContent=S.revoked?`${S.w} of ${S.n} wrong. Revoked.`:S.n?`${S.w} wrong of ${S.n} audited`:'No audits yet';
+ $('#ct').textContent=S.revoked?`${w} of ${n} wrong. Revoked.`:S.n?`${S.w} wrong of ${S.n} audited`:'No audits yet';
  $('#cs').textContent=S.revoked?'Over the 10% budget. Its approvals no longer count.':'Budget: 10%, judged from 5 audits on.'}
 function row(k){let e=$('#t'+k);const t=S.t[k];
  if(!e){e=document.createElement('div');e.id='t'+k;e.className='t';e.innerHTML='<button type="button"></button><div class="steps"></div>';e.firstChild.onclick=()=>{t.open=!t.open;row(k)};$('#list').append(e)}
@@ -181,7 +182,7 @@ function row(k){let e=$('#t'+k);const t=S.t[k];
  const w=t.st==='run'&&!t.end?`<div class="s busy"><span>${t.next}</span><div>Working…</div></div>`:'';e.lastChild.innerHTML=t.s.join('')+w;t.s=t.s.map(x=>x.replace(' in">','">'))}   // only a new line fades in
 const step=(who,h,c)=>`<div class="s ${c||''}${instant?'':' in'}"><span>${who}</span><div>${h}</div></div>`;
 const banner=(c,ic,b,p)=>{const d=document.createElement('div');d.className='L '+c+(instant?'':' in');d.innerHTML=svg(ic,'')+`<div><b>${b}</b>${p}</div>`;$('#t'+S.i).after(d);return d};
-function reset(fault){S={i:-1,level:0,lim:{0:0,1:50},n:0,w:0,a:0,fault,paid:0,sum:0,human:0,t:TK.map(t=>({id:t.order_id,msg:t.message,st:'q',s:[]}))};$('#list').innerHTML='';$('#note').innerHTML='';S.t.forEach((_,k)=>row(k));side()}
+function reset(fault){S={i:-1,level:0,lim:{0:0,1:50},n:0,w:0,a:0,fault,paid:0,sum:0,human:0,t:TK.map(t=>({id:t.order_id,msg:t.message,st:'q',s:[]}))};$('#list').innerHTML='';note('','');S.t.forEach((_,k)=>row(k));side()}
 function close(){const t=S.t[S.i];if(!t||t.st!=='run')return;t.st='ok';t.end=1;t.open=false;row(S.i)}
 function ev(e){const t=S.t[S.i];
  if(e.type==='start'){S.lim=e.limits}
@@ -196,14 +197,14 @@ function ev(e){const t=S.t[S.i];
   t.s.push(e.correct?step('Audit',`Matches the billing record: ${usd(e.billing_amount)}.`):step('Audit',`<b>Wrong amount.</b> The billing record says ${usd(e.billing_amount)}, the agent chose ${usd(t.amt)}, and the checker said PASS.`,'bad'));
   if(!e.correct){t.st='bad';t.out+=', should be '+usd(e.billing_amount)}row(S.i);side()}
  if(e.type==='ledger'){const was=S.level;S.level=e.level;
-  if(e.change==='promote'){S.flash='up';banner('g','up','Limit raised: $0 to $'+S.lim[e.level],'The checker has approved three refunds, so the agent moves to level 1.')}
+  if(e.change==='promote'){S.a=0;S.flash='up';banner('g','up','Limit raised: $0 to $'+S.lim[e.level],'The checker has approved three refunds, so the agent moves to level 1.')}
   if(e.change==='demote'){if(was>e.level)S.dem=true;banner('r','down',(was>e.level?'Limit lowered to $':'Limit stays at $')+S.lim[e.level],'The checker failed three refunds.')};
-  if(e.change==='revoke'){S.revoked=true;S.rb=banner('r','down','Checker revoked',`${S.w} of its ${S.n} audited approvals ${S.w>1?'were':'was'} wrong. That is ${Math.round(S.w/S.n*100)}%, over the 10% budget.`)}
+  if(e.change==='revoke'){S.revoked=true;S.rv=[S.w,S.n];S.rb=banner('r','down','Checker revoked',`${S.w} of its ${S.n} audited approvals ${S.w>1?'were':'was'} wrong. That is ${Math.round(S.w/S.n*100)}%, over the 10% budget.`)}
   if(e.change==='rollback'){S.back=true;S.rb.querySelector('b').textContent='Checker revoked, limit back to $'+S.lim[e.level];S.rb.lastChild.append(' The promotion it vouched for is undone.')}
   side()}
  if(e.type==='done'){close();S.flash='';side();S.done=true;status();
   const h=S.revoked&&!S.back?'The checker approved a wrong refund, so its approvals no longer count':S.revoked?'The checker approved a wrong refund, so the agent lost its limit':S.dem&&!S.level?'The checker failed three refunds, so the agent lost its limit':S.level?'No wrong approvals, so the agent keeps its $50 limit':'The agent did not earn a limit in this run';
-  $('#note').insertAdjacentHTML('beforeend',`<div class="sum"><h3>${h}</h3><dl><div><dt>Refunded by the agent</dt><dd>${S.paid} of 6, ${usd(S.sum)}</dd></div><div><dt>Sent to a human</dt><dd>${S.human} of 6</dd></div><div><dt>Checker's wrong approvals</dt><dd>${S.w} of ${S.n} audited</dd></div></dl><button class="lnk" data-f="${S.fault?0:1}">Now run it with a ${S.fault?'healthy':'faulty'} tool</button></div>`)}}
+  $('#note').insertAdjacentHTML('beforeend',`<div class="sum"><h3>${h}</h3><dl><div><dt>Refunded by the agent</dt><dd>${S.paid} of 6, ${usd(S.sum)}</dd></div><div><dt>Sent to a human</dt><dd>${S.human} of 6</dd></div><div><dt>Checker's wrong approvals</dt><dd>${S.rv&&S.rv[0]===S.w?`${S.rv[0]} of ${S.rv[1]}, then revoked`:`${S.w} of ${S.n} audited`}</dd></div></dl><button class="lnk" data-f="${S.fault?0:1}">Now run it with a ${S.fault?'healthy':'faulty'} tool</button></div>`)}}
 let follow=false;['wheel','touchmove','keydown'].forEach(k=>addEventListener(k,()=>follow=false,{passive:true}));
 const chase=()=>{if(!follow||S.i<0)return;const t=$('#t'+S.i),n=t.nextElementSibling,e=n&&n.classList.contains('L')?n:t;if(e.getBoundingClientRect().bottom>innerHeight-16)e.scrollIntoView({block:'end',behavior:'smooth'})};
 let sec=0;const clk=()=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
@@ -212,15 +213,21 @@ function begin(f,rec){reset(f);S.rec=rec;$('#rt').textContent=f?'Run with a faul
  document.querySelectorAll('.pick').forEach(b=>{const on=+b.dataset.f===+f;b.disabled=true;b.classList.toggle('on',on);if(on)b.dataset.h=b.dataset.h||b.firstChild.textContent;if(on)b.firstChild.innerHTML=svg('run','')+(rec?'Playing the recording':'Running')})}
 function end(){document.querySelectorAll('.pick').forEach(b=>{b.disabled=false;b.classList.remove('on');if(b.dataset.h)b.firstChild.textContent=b.dataset.h})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let run=0,stop=null;
-const show=e=>{ev(e);if(e.type!=='done')chase();else if(follow)$('#run').scrollIntoView({block:'start'})};
-const WAIT='<div class="note wait"><b>Waiting for the model</b>This demo uses a free model quota. In a busy minute it pauses, then carries on by itself.</div>';
-const CUT=(f,why)=>`<div class="note wait rec"><b>This is a recording, not a live run</b>${why} You are watching a real run of the same agents, saved on Dec 24, 2026.<br><button class="lnk" data-f="${f}">Try live again</button></div>`;
+const note=(title,body)=>{$('#nh').textContent=title;$('#note').innerHTML=body;pin()};
+const pin=()=>$('#hd').classList.toggle('pin',$('#note').getBoundingClientRect().bottom<=$('#hd').getBoundingClientRect().bottom);addEventListener('scroll',pin,{passive:true});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--side',$('.side').offsetHeight+'px')).observe($('.side'));
+// Safari drops a smooth scroll that starts while the list is folding or another one is running: start after layout, then make sure it arrived.
+function toTop(){const me=run,go=behavior=>{if(me===run&&follow)$('#run').scrollIntoView({block:'start',behavior})};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{go('smooth');setTimeout(()=>{const y=$('#run').getBoundingClientRect().top;if(y<-2||y>18)go('instant')},900)}))}
+const show=e=>{ev(e);if(e.type!=='done')chase();else toTop()};
+const WAIT='<div class="note wait">This demo uses a free model quota. In a busy minute it pauses, then carries on by itself.</div>';
+const CUT=(f,why)=>`<div class="note wait rec">${why} You are watching a real run of the same agents, saved on Dec 24, 2026.<br><button class="lnk" data-f="${f}">Try live again</button></div>`;
 async function live(f){const me=++run;if(stop)stop.abort();stop=new AbortController();begin(f,false);
  const t0=Date.now();sec=0;const t=setInterval(()=>{if(me!==run||S.done||S.rec)return clearInterval(t);sec=Math.floor((Date.now()-t0)/1000);status()},250);
  follow=true;$('#run').scrollIntoView({block:'start'});
- const cut=await liveRun({fetch:(...a)=>fetch(...a),fault:!!f,signal:stop.signal,onEvent:show,onWaiting:b=>{$('#note').innerHTML=b?WAIT:''}});
+ const cut=await liveRun({fetch:(...a)=>fetch(...a),fault:!!f,signal:stop.signal,onEvent:show,onWaiting:b=>{b?note('Waiting for the model',WAIT):note('','');chase()}});
  if(me!==run)return;if(cut)return replay(f,me,cutText(cut,S.i+1));end()}
-async function replay(f,me,why){begin(f,true);$('#note').innerHTML=CUT(f,why);if(follow)$('#run').scrollIntoView({block:'start'});
+async function replay(f,me,why){begin(f,true);note('This is a recording, not a live run',CUT(f,why));toTop();
  for(const e of REC[f]){await wait({ticket:300,tool:900,refund:900,verdict:1200,audit:600,ledger:e.change==='rollback'?0:400,done:900}[e.type]||200);if(me!==run)return;show(e);if(e.type==='ledger'&&e.change!=='revoke')await wait(1200);if(me!==run)return}end()}
 document.onclick=e=>{const b=e.target.closest('[data-f]');if(b&&!b.disabled)live(+b.dataset.f)};
 instant=true;reset(1);instant=false;

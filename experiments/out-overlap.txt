@@ -1,4 +1,4 @@
-repo 코드 줄 1061 · 옛 코드 줄 집합 279472 · 일치 26 · 일치율 2.5% · 판정 ≤10% 통과
+repo 코드 줄 1110 · 옛 코드 줄 집합 279472 · 일치 28 · 일치율 2.5% · 판정 ≤10% 통과
   일치: from collections import defaultdict
   일치: if not isinstance(e, dict):
   일치: with open(path, "a", encoding="utf-8") as f:
