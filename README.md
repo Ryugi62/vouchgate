@@ -2,7 +2,7 @@
 
 An agent reports "refund sent", its checker says PASS, and the checker is wrong; VouchGate later catches the checker in an audit, strips its right to approve, and every promotion it approved is rolled back. For teams running multi-agent tool workflows that touch money or data: explicit guardrails that also budget the verifier, and every refused action leaves a receipt.
 
-**Quickstart (no keys, no network):** `pip install pytest python-pptx && python3 -m pytest -q tests` → 67 tests green (two of them check the video and need FFmpeg on PATH; tests that run the browser rules are skipped without Node.js); then open `console/index.html`, or the same page live: https://ryugi62.github.io/vouchgate/console/. Runtime is the Python standard library only.
+**Quickstart (no keys, no network):** `pip install pytest python-pptx && python3 -m pytest -q tests` → 76 tests green (two of them check the video and need FFmpeg on PATH; tests that run the browser rules are skipped without Node.js); then open `console/index.html`, or the same page live: https://ryugi62.github.io/vouchgate/console/. Runtime is the Python standard library only.
 
 **Money (base case):** 1,000 actions/month × 71.4% fewer human approvals (measured on a real-model replay, experiments/out-e7.txt) × 2 min ÷ 60 × 50 USD/h ≈ 1,190 USD/month saved. Volume, minutes and wage are assumptions, so the low case 0 is possible; formula and ranges in "Effect estimate" below.
 
@@ -90,7 +90,7 @@ The ledger knobs behind the human-approval numbers (`promote_after`, `min_audits
 | knob sensitivity ranges (exploratory) | `python3 experiments/e9_knob_sensitivity.py` | experiments/out-e9.txt |
 | 33 fault kinds, 0 invariant violations, 0 crashes | `python3 experiments/e12_fault_injection.py` | experiments/out-e12-faults.txt |
 | mutant without rollback is caught | `python3 experiments/verify_red_green.py` | experiments/verify-red-green-20261224.log |
-| 67 tests, numbers above match the files | `python3 -m pytest -q tests` | tests/test_claims.py |
+| 76 tests, numbers above match the files | `python3 -m pytest -q tests` | tests/test_claims.py |
 | Demo video: revoke → rollback → refusal receipt by 1:08 of 2:30, 3 identical takes | `python3 docs/build_video.py` | tests/test_video.py |
 | Scale: per-action decisions in one pass — 20,000 actions under 1 s (prefix re-replay took ~28 s) | `python3 -m pytest -q tests/test_approvals_scale.py` | tests/test_approvals_scale.py |
 
@@ -99,14 +99,14 @@ The ledger knobs behind the human-approval numbers (`promote_after`, `min_audits
 |---|---|---|---|---|
 | M1 SPEC with numeric success conditions | 2026-12-20 | 1 developer, local machine | 6 conditions written | done 12-17 |
 | M2 End-to-end replay recording + retroactive rollback measured | 2026-12-27 | 1 developer, free-tier model judges | ≥1 rollback, ≥75 audited PASS | done 12-17 (1 rollback, 78 audited PASS) |
-| M3 Public console + 2–4 min video + submission review | 2026-12-30 20:00 | 1 developer | 9 tests green, human approvals ≥40% lower, 0 over-limit autonomous executions | tests 67/67 · −71.4% / −40.0% · 0 — console public 12-24 |
+| M3 Public console + 2–4 min video + submission review | 2026-12-30 20:00 | 1 developer | 9 tests green, human approvals ≥40% lower, 0 over-limit autonomous executions | tests 76/76 · −71.4% / −40.0% · 0 — console public 12-24 |
 
 ## Built during the submission window
 All code in this repository was written on 2026-12-17 (inside the 2026-12-01 → 2026-12-31 window). Pre-window experiments: none reused — line overlap with the author's older code base is 2.8% (20 boilerplate lines; `experiments/overlap_check.py`, `experiments/out-overlap.txt`). All headline numbers come from runs on 2026-12-17. On 2026-12-24 only documentation, one video caption, two hard-coded local paths in `experiments/` and the mutant check script (it no longer matched the refactored ledger) were edited before publishing; no feature was added.
 
 ## Run
 ```
-python3 -m pytest -q tests        # 67 tests
+python3 -m pytest -q tests        # 76 tests
 python3 experiments/verify_red_green.py   # mutant without rollback is caught
 python3 console/build_console.py  # rebuild offline console
 ```

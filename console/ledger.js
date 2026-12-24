@@ -33,4 +33,22 @@ function replay(events, opt) {
   }
   return {levels: levels, revoked: Array.from(revoked), rollbacks: rollbacks, trace: trace};
 }
-if (typeof module !== "undefined") module.exports = {replay: replay};
+// Same rules as domain/eventlog.py valid() and load(): a line that is not JSON (torn write) is skipped, a malformed event is quarantined.
+function valid(e) {
+  if (e === null || typeof e !== "object" || Array.isArray(e)) return false;
+  if (!Number.isInteger(e.i) || typeof e.agent !== "string" || typeof e.verifier !== "string") return false;
+  if (typeof e.verdict_pass !== "boolean") return false;
+  return !e.audited || typeof e.truth_pass === "boolean";
+}
+function parseLog(text) {
+  const events = [];
+  let skipped = 0, quarantined = 0;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    let e;
+    try { e = JSON.parse(line); } catch (err) { skipped += 1; continue; }
+    if (valid(e)) events.push(e); else quarantined += 1;
+  }
+  return {events: events, skipped: skipped, quarantined: quarantined};
+}
+if (typeof module !== "undefined") module.exports = {replay: replay, parseLog: parseLog};

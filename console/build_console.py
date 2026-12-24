@@ -18,8 +18,8 @@ rows = [("Condition 1", "Ledger tests pass; a mutant with retroactive rollback r
 tr = "".join(f"<tr><td>{a}</td><td>{html.escape(b)}</td><td><code>{c}</code></td></tr>" for a, b, c in rows)
 js = (R/"console/ledger.js").read_text().strip()
 sample = "\n".join(json.dumps(dict(i=k, agent="w0", verifier="v", verdict_pass=True, truth_pass=(k < 4), audited=True)) for k in range(10))
-page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Verifier-budget replay console</title>
-<style>body{{font-family:-apple-system,sans-serif;margin:32px;color:#191f28}}table{{border-collapse:collapse;width:100%}}td{{border-bottom:1px solid #e5e8eb;padding:12px 8px}}td:first-child{{font-weight:700;white-space:nowrap}}</style></head>
+page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifier-budget replay console</title>
+<style>body{{font-family:-apple-system,sans-serif;margin:32px;color:#191f28}}table{{border-collapse:collapse;width:100%}}td{{border-bottom:1px solid #e5e8eb;padding:12px 8px}}td:first-child{{font-weight:700;white-space:nowrap}}code{{overflow-wrap:anywhere}}textarea{{box-sizing:border-box}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}@media(max-width:600px){{body{{margin:20px}}td{{display:block;border:0;padding:4px 0}}td:first-child{{padding-top:12px}}td:last-child{{border-bottom:1px solid #e5e8eb;padding-bottom:12px}}}}</style></head>
 <body><h1>Autonomy budget that also budgets the verifier — replay results</h1><p>Opens as this single file with no key, login or network. Every number below is read from the experiment output file listed next to it.</p>
 <table>{tr}</table><p>Labeling rule: naturally occurring false passes by a real model observed so far: 0.</p>
 <h2>Try your own event stream</h2><p>One JSON event per line: i, agent, verifier, verdict_pass, truth_pass, audited. The same rules as domain/ledger.py run in this page (promote after {KW["promote_after"]} verified wins, verifier budget {KW["verifier_budget"]:.0%}, at least {KW["min_audits"]} audits, levels capped at {KW["max_level"]} = the top payment level, ${LIMITS[KW["max_level"]]} per payment).</p>
@@ -28,11 +28,9 @@ page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ver
 <script>{js}
 document.getElementById("run-replay").onclick = function () {{
   var out = document.getElementById("replay-result");
-  try {{
-    var ev = document.getElementById("events-input").value.split("\\n").filter(function (l) {{ return l.trim(); }}).map(function (l) {{ return JSON.parse(l); }});
-    var r = replay(ev, {OPTS});
-    out.textContent = "levels: " + JSON.stringify(r.levels) + "\\nrevoked verifiers: " + JSON.stringify(r.revoked) + "\\nretroactive rollbacks: " + r.rollbacks + "\\n" + r.trace.map(function (t) {{ return t.join(" "); }}).join("\\n");
-  }} catch (err) {{ out.textContent = "Could not read the events: " + err.message; }}
+  var log = parseLog(document.getElementById("events-input").value);
+  var r = replay(log.events, {OPTS});
+  out.textContent = "events read: " + log.events.length + "\\nunreadable lines skipped: " + log.skipped + "\\nmalformed events quarantined: " + log.quarantined + "\\nlevels: " + JSON.stringify(r.levels) + "\\nrevoked verifiers: " + JSON.stringify(r.revoked) + "\\nretroactive rollbacks: " + r.rollbacks + "\\n" + r.trace.map(function (t) {{ return t.join(" "); }}).join("\\n");
 }};
 </script></body></html>"""
 (R/"console/index.html").write_text(page); print("ok", len(page))

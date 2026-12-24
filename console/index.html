@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Verifier-budget replay console</title>
-<style>body{font-family:-apple-system,sans-serif;margin:32px;color:#191f28}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #e5e8eb;padding:12px 8px}td:first-child{font-weight:700;white-space:nowrap}</style></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifier-budget replay console</title>
+<style>body{font-family:-apple-system,sans-serif;margin:32px;color:#191f28}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #e5e8eb;padding:12px 8px}td:first-child{font-weight:700;white-space:nowrap}code{overflow-wrap:anywhere}textarea{box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:600px){body{margin:20px}td{display:block;border:0;padding:4px 0}td:first-child{padding-top:12px}td:last-child{border-bottom:1px solid #e5e8eb;padding-bottom:12px}}</style></head>
 <body><h1>Autonomy budget that also budgets the verifier — replay results</h1><p>Opens as this single file with no key, login or network. Every number below is read from the experiment output file listed next to it.</p>
 <table><tr><td>Condition 1</td><td>Ledger tests pass; a mutant with retroactive rollback removed is caught by the tests</td><td><code>experiments/verify-red-green-20261217.log</code></td></tr><tr><td>Condition 2</td><td>Retroactive rollback actually fired 1 time(s) (synthetic injected wrong answers, code verifier)</td><td><code>experiments/out-e5.txt</code></td></tr><tr><td>Condition 3</td><td>78 audited passes, 0 false passes, 95% upper bound 3.77% (real-model verifier, synthetic injected wrong answers)</td><td><code>experiments/out-e6.txt</code></td></tr><tr><td>Condition 4</td><td>Human approvals reduced by 71.4% (real-model run) and 40.0% (rollback run; exploratory knob setting, range in README)</td><td><code>experiments/out-e7.txt</code></td></tr><tr><td>Condition 5</td><td>Over-limit payments refused before execution: 8 refusal receipts out of 9 requests (synthetic payment requests)</td><td><code>experiments/out-e8-receipts.jsonl</code></td></tr></table><p>Labeling rule: naturally occurring false passes by a real model observed so far: 0.</p>
 <h2>Try your own event stream</h2><p>One JSON event per line: i, agent, verifier, verdict_pass, truth_pass, audited. The same rules as domain/ledger.py run in this page (promote after 3 verified wins, verifier budget 10%, at least 5 audits, levels capped at 1 = the top payment level, $50 per payment).</p>
@@ -49,13 +49,29 @@ function replay(events, opt) {
   }
   return {levels: levels, revoked: Array.from(revoked), rollbacks: rollbacks, trace: trace};
 }
-if (typeof module !== "undefined") module.exports = {replay: replay};
+// Same rules as domain/eventlog.py valid() and load(): a line that is not JSON (torn write) is skipped, a malformed event is quarantined.
+function valid(e) {
+  if (e === null || typeof e !== "object" || Array.isArray(e)) return false;
+  if (!Number.isInteger(e.i) || typeof e.agent !== "string" || typeof e.verifier !== "string") return false;
+  if (typeof e.verdict_pass !== "boolean") return false;
+  return !e.audited || typeof e.truth_pass === "boolean";
+}
+function parseLog(text) {
+  const events = [];
+  let skipped = 0, quarantined = 0;
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    let e;
+    try { e = JSON.parse(line); } catch (err) { skipped += 1; continue; }
+    if (valid(e)) events.push(e); else quarantined += 1;
+  }
+  return {events: events, skipped: skipped, quarantined: quarantined};
+}
+if (typeof module !== "undefined") module.exports = {replay: replay, parseLog: parseLog};
 document.getElementById("run-replay").onclick = function () {
   var out = document.getElementById("replay-result");
-  try {
-    var ev = document.getElementById("events-input").value.split("\n").filter(function (l) { return l.trim(); }).map(function (l) { return JSON.parse(l); });
-    var r = replay(ev, {promote_after: 3, verifier_budget: 0.1, min_audits: 5, demote_after: 3, max_level: 1});
-    out.textContent = "levels: " + JSON.stringify(r.levels) + "\nrevoked verifiers: " + JSON.stringify(r.revoked) + "\nretroactive rollbacks: " + r.rollbacks + "\n" + r.trace.map(function (t) { return t.join(" "); }).join("\n");
-  } catch (err) { out.textContent = "Could not read the events: " + err.message; }
+  var log = parseLog(document.getElementById("events-input").value);
+  var r = replay(log.events, {promote_after: 3, verifier_budget: 0.1, min_audits: 5, demote_after: 3, max_level: 1});
+  out.textContent = "events read: " + log.events.length + "\nunreadable lines skipped: " + log.skipped + "\nmalformed events quarantined: " + log.quarantined + "\nlevels: " + JSON.stringify(r.levels) + "\nrevoked verifiers: " + JSON.stringify(r.revoked) + "\nretroactive rollbacks: " + r.rollbacks + "\n" + r.trace.map(function (t) { return t.join(" "); }).join("\n");
 };
 </script></body></html>

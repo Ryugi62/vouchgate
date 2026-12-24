@@ -15,7 +15,7 @@ Fault injection (33 fault kinds) found a real defect: non-numeric and non-positi
 ## Accomplishments that we're proud of
 - Human approvals 71.4% lower than a fixed-limit + human-approval baseline on a real-model stream (experiments/out-e7.txt).
 - 33 fault kinds, 0 invariant violations, 0 crashes (experiments/out-e12-faults.txt).
-- Every number in the README has a one-line reproduce command, and 67 tests check that the numbers match the files.
+- Every number in the README has a one-line reproduce command, and 76 tests check that the numbers match the files.
 
 ## What we learned
 A verifier is part of the attack surface. Measuring its false-pass rate needs ground truth from audits, so the audit sample, not the verifier, is the source of trust.
