@@ -2,7 +2,7 @@
 Every non-stdlib import and every external binary called via subprocess in the repo's .py files is named in CREDITS.md."""
 import ast, importlib.util, pathlib, re, sys, sysconfig
 R = pathlib.Path(__file__).resolve().parents[1]
-LOCAL = {"agent", "api", "domain", "console", "experiments", "tests", "demo", "docs", "conftest"}
+LOCAL = {"agent", "api", "domain", "console", "home", "experiments", "tests", "demo", "docs", "conftest"}
 ALIAS = {"PIL": "Pillow", "pptx": "python-pptx"}
 
 

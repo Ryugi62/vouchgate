@@ -2,9 +2,9 @@
 
 An agent reports "refund sent", its checker says PASS, and the checker is wrong; VouchGate later catches the checker in an audit, strips its right to approve, and every promotion it approved is rolled back. For teams running multi-agent tool workflows that touch money or data: explicit guardrails that also budget the verifier, and every refused action leaves a receipt.
 
-**Quickstart (no keys, no network):** `pip install pytest python-pptx && python3 -m pytest -q tests` → 85 tests green (two of them check the video and need FFmpeg on PATH; tests that run the browser rules are skipped without Node.js); then open `console/index.html`, or the same page live: https://ryugi62.github.io/vouchgate/console/. Everything runs on the Python standard library only; only the live run calls a model.
+**Quickstart (no keys, no network):** `pip install pytest python-pptx && python3 -m pytest -q tests` → 93 tests green (two of them check the video and need FFmpeg on PATH; tests that run the browser rules are skipped without Node.js); then open `console/index.html`, or the same page live: https://vouchgate.vercel.app/console/. Everything runs on the Python standard library only; only the live run calls a model.
 
-**Live agents:** `curl -N -X POST -d '{"fault": true}' https://vouchgate.vercel.app/api/run` starts a real run: a worker agent reads six refund tickets and calls tools, a verifier agent judges each refund, an audit re-reads the billing record, and VouchGate raises or withdraws the worker's permission while you watch. See "Live agent run" below.
+**Live agents:** open https://vouchgate.vercel.app and press "Run with a faulty tool". A worker agent reads six refund tickets and calls tools, a verifier agent (the page calls it the checker) judges each refund, an audit re-reads the billing record, and VouchGate raises or withdraws the worker's permission while you watch. No login or key. See "Live agent run" below.
 
 **Money (base case):** 1,000 actions/month × 71.4% fewer human approvals (measured on a real-model replay, experiments/out-e7.txt) × 2 min ÷ 60 × 50 USD/h ≈ 1,190 USD/month saved. Volume, minutes and wage are assumptions, so the low case 0 is possible; formula and ranges in "Effect estimate" below.
 
@@ -42,6 +42,10 @@ The same page has an input box: paste your own event stream (one JSON event per 
 **Small-sample note:** the injected-error catch rate is 100% on small samples (E2 15/15, E6 12/12, pooled 27/27). With n=27 and no misses, the one-sided 95% lower bound on the true catch rate is only 89.5% (12/12 alone: 77.9%), so 100% is not a claim. The larger-sample metric on the same verifier is the false-pass rate: 0 / 78 audited PASS, upper bound 3.77%. The payment result (8 refusals / 9 requests) is also a small sample (n=9) of synthetic requests.
 
 ## Live agent run
+![The live page during a real run: the checker approved a wrong refund, so it is revoked and the agent's limit is back to $0](docs/live.jpg)
+
+The opening page (`index.html`, built by `home/build_home.py`) runs this from two buttons: a tool we broke on purpose, and a healthy one. If the free model quota stops a run, the page says so and plays a run recorded on 2026-12-24, labelled as a recording. The same run from a terminal: `curl -N -X POST -d '{"fault": true}' https://vouchgate.vercel.app/api/run`.
+
 `POST https://vouchgate.vercel.app/api/run` streams one JSON event per line (about 40 seconds; longer when the free model quota is busy). No login and no key for the visitor.
 1. **Worker agent** (Gemini 3.5 Flash-Lite) gets a customer message, calls `lookup_order`, works out the refund under the policy and calls `issue_refund`.
 2. **VouchGate** checks the amount against the worker's current level before anything runs: level 0 = $0, level 1 = $50. Over the limit it returns a refusal receipt and the case goes to a human.
@@ -103,8 +107,8 @@ The ledger knobs behind the human-approval numbers (`promote_after`, `min_audits
 | knob sensitivity ranges (exploratory) | `python3 experiments/e9_knob_sensitivity.py` | experiments/out-e9.txt |
 | 33 fault kinds, 0 invariant violations, 0 crashes | `python3 experiments/e12_fault_injection.py` | experiments/out-e12-faults.txt |
 | mutant without rollback is caught | `python3 experiments/verify_red_green.py` | experiments/verify-red-green-20261224.log |
-| 85 tests, numbers above match the files | `python3 -m pytest -q tests` | tests/test_claims.py |
-| Demo video: revoke → rollback → refusal receipt by 1:08 of 2:30, 3 identical takes | `python3 docs/build_video.py` | tests/test_video.py |
+| 93 tests, numbers above match the files | `python3 -m pytest -q tests` | tests/test_claims.py |
+| Demo video: one uncut run of the live agents, from the click to the refusal receipt by 0:28 of 2:22; 3 identical builds | `python3 docs/build_video.py` | tests/test_video.py |
 | Scale: per-action decisions in one pass — 20,000 actions under 1 s (prefix re-replay took ~28 s) | `python3 -m pytest -q tests/test_approvals_scale.py` | tests/test_approvals_scale.py |
 
 ## Roadmap (build window 2026-12-01 → 2026-12-31)
@@ -112,14 +116,15 @@ The ledger knobs behind the human-approval numbers (`promote_after`, `min_audits
 |---|---|---|---|---|
 | M1 SPEC with numeric success conditions | 2026-12-20 | 1 developer, local machine | 6 conditions written | done 12-17 |
 | M2 End-to-end replay recording + retroactive rollback measured | 2026-12-27 | 1 developer, free-tier model judges | ≥1 rollback, ≥75 audited PASS | done 12-17 (1 rollback, 78 audited PASS) |
-| M3 Public console + 2–4 min video + submission review | 2026-12-30 20:00 | 1 developer | 9 tests green, human approvals ≥40% lower, 0 over-limit autonomous executions | tests 85/85 · −71.4% / −40.0% · 0 — console and live agent run public 12-24 |
+| M3 Public console + 2–4 min video + submission review | 2026-12-30 20:00 | 1 developer | 9 tests green, human approvals ≥40% lower, 0 over-limit autonomous executions | tests 93/93 · −71.4% / −40.0% · 0 — console and live agent run public 12-24 |
 
 ## Built during the submission window
-All code in this repository was written on 2026-12-17 (inside the 2026-12-01 → 2026-12-31 window). Pre-window experiments: none reused — line overlap with the author's older code base is 2.2% (22 boilerplate lines; `experiments/overlap_check.py`, `experiments/out-overlap.txt`). All headline numbers come from runs on 2026-12-17. On 2026-12-24 only documentation, one video caption, two hard-coded local paths in `experiments/` and the mutant check script (it no longer matched the refactored ledger) were edited before publishing; no feature was added to them. Added the same day: the live agent run (`agent/`, `api/run.py`), and the browser console now skips torn lines and quarantines malformed events like `domain/eventlog.py`.
+All code in this repository was written on 2026-12-17 (inside the 2026-12-01 → 2026-12-31 window). Pre-window experiments: none reused — line overlap with the author's older code base is 2.5% (26 boilerplate lines; `experiments/overlap_check.py`, `experiments/out-overlap.txt`). All headline numbers come from runs on 2026-12-17. On 2026-12-24 only documentation, one video caption, two hard-coded local paths in `experiments/` and the mutant check script (it no longer matched the refactored ledger) were edited before publishing; no feature was added to them. Added the same day: the live agent run (`agent/`, `api/run.py`), the opening page that runs it (`home/`, `index.html`), a new demo video that starts with a recorded live run, and the browser console now skips torn lines and quarantines malformed events like `domain/eventlog.py`.
 
 ## Run
 ```
-python3 -m pytest -q tests        # 85 tests
+python3 -m pytest -q tests        # 93 tests
 python3 experiments/verify_red_green.py   # mutant without rollback is caught
 python3 console/build_console.py  # rebuild offline console
+python3 home/build_home.py        # rebuild the opening page
 ```

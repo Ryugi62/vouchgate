@@ -6,7 +6,8 @@
 - Python standard library only in domain/, console/, agent/ and api/
 - Pillow 11.3.0 — renders the demo video frames in docs/build_video.py (MIT-CMU / HPND)
 - FFmpeg 7.0 (ffmpeg, ffprobe) — encodes docs/demo.mp4 and checks its duration/tags in tests; called as an external program, not bundled (LGPL-2.1+/GPL depending on build)
-- Node.js v24 (node) — runs tests/test_console_input.py to check console/ledger.js against the Python rules; test is skipped if node is absent (MIT)
+- Node.js v24 (node) — runs tests/test_console_input.py and tests/test_home.py to check the browser code; those tests are skipped if node is absent (MIT)
+- Playwright (Chromium) — records docs/live-run.mp4 in docs/record_live_run.py (Apache-2.0)
 
 ## Fonts
 - Menlo and HelveticaNeue (macOS system fonts) — used only to rasterize captions and terminal text into docs/demo.mp4; font files are not included in this repository

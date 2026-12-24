@@ -1,0 +1,22 @@
+{
+ "recorded": "2026-12-24",
+ "address": "https://vouchgate.vercel.app/",
+ "fault": true,
+ "edited": false,
+ "marks_s": {
+  "click": 4.0,
+  "ticket1": 4.8,
+  "ticket2": 7.27,
+  "ticket3": 10.61,
+  "promote": 12.19,
+  "ticket4": 13.4,
+  "ticket5": 14.67,
+  "injected": 14.93,
+  "audit": 15.71,
+  "rollback": 15.97,
+  "ticket6": 17.25,
+  "refused": 17.76,
+  "done": 18.54
+ },
+ "duration_s": 23.96
+}

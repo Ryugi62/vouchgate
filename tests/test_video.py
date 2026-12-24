@@ -1,5 +1,5 @@
 """Local demo video (silent, English captions): docs/demo.mp4 + docs/video-timeline.json.
-Bar from docs/video-script.md: intro <= 0:15, revoke -> rollback -> refusal receipt on screen by 1:30, 2:00-4:00, no audio."""
+Bar from docs/video-script.md: intro <= 0:15, then real agents on the live page, rollback -> refusal on screen by 1:30, 2:00-4:00, no audio."""
 import json, pathlib, subprocess, sys
 R = pathlib.Path(__file__).resolve().parent.parent
 T = json.loads((R / "docs" / "video-timeline.json").read_text())
@@ -12,7 +12,10 @@ def probe(*a):
 def test_bar_timecodes():
     assert T["intro_end_s"] <= 15
     shown = {s["line"].split(" ", 1)[0]: s["at_s"] for s in T["live_lines"]}
-    assert shown["REVOKE"] < shown["ROLLBACK"] < shown["REFUSED"] <= 90
+    assert shown["REVOKE"] < shown["ROLLBACK"] < shown["REFUSED"]
+    a = T["agent_run"]; m = a["marks_s"]
+    assert a["start_s"] == T["intro_end_s"] and a["address"].startswith("https://vouchgate.vercel.app") and a["edited"] is False
+    assert a["start_s"] < m["click"] < m["promote"] < m["injected"] < m["audit"] <= m["rollback"] < m["refused"] < m["done"] < a["end_s"] <= 90
     assert 120 <= T["duration_s"] <= 240
 
 

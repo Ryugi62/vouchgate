@@ -1,4 +1,5 @@
-repo 코드 줄 981 · 옛 코드 줄 집합 221643 · 일치 22 · 일치율 2.2% · 판정 ≤10% 통과
+repo 코드 줄 1061 · 옛 코드 줄 집합 279472 · 일치 26 · 일치율 2.5% · 판정 ≤10% 통과
+  일치: from collections import defaultdict
   일치: if not isinstance(e, dict):
   일치: with open(path, "a", encoding="utf-8") as f:
   일치: f.write(json.dumps(e, ensure_ascii=False) + "\n")
@@ -8,4 +9,3 @@ repo 코드 줄 981 · 옛 코드 줄 집합 221643 · 일치 22 · 일치율 2.
   일치: except (OSError, ValueError):
   일치: sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
   일치: </script></body></html>"""
-  일치: from pathlib import Path

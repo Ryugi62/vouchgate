@@ -14,7 +14,7 @@ In multi-agent systems that touch money or data, a verifier agent that wrongly g
 - promote / demote / rollback: rollback cancels every active promotion approved by a revoked verifier and lowers the levels.
 
 ## 3. Numeric success conditions
-1. Ledger tests pass, and a mutant without retroactive rollback fails. **Met**: currently 85 passed (all of tests/); the mutant fails 9 tests (`python3 experiments/verify_red_green.py`, experiments/verify-red-green-20261224.log).
+1. Ledger tests pass, and a mutant without retroactive rollback fails. **Met**: currently 93 passed (all of tests/); the mutant fails 9 tests (`python3 experiments/verify_red_green.py`, experiments/verify-red-green-20261224.log).
 2. Retroactive rollback fires at least once on a replayed event stream. **Met**: 1 (experiments/out-e5.txt; synthetic injected errors, format-checking code verifier).
 3. Real-model verifier false-pass rate measured on at least 75 audited PASS verdicts, 95% upper bound ≤ 5%. **Met**: 78 audited PASS (E2 30 + E6 48), 0 false passes, one-sided 95% upper bound 3.77% (experiments/out-e6.txt). Errors were injected; worker and verifier are the same model family.
 4. Against the fixed-limit + human-approval baseline on the same stream: 0 over-limit runs, and the reduction in human approvals is measured. **Met**: real-model stream 105 → 30 (71.4% fewer), rollback stream 45 → 27 (40.0% fewer), 0 over-limit autonomous runs in both (experiments/out-e7.txt). The 0 is guaranteed by the ledger rule, so it is not independent evidence; every action is assumed to need level 1.
@@ -35,6 +35,13 @@ Purpose: a visitor can start real agents and see the ledger change their permiss
 - G: the verifier is asked. T: its prompt contains neither the billing truth nor the fault switch.
 - G: the model is rate limited or busy. T: the other model is tried, then a wait of at most 36 seconds in total; after that the stream ends with a fixed reason code and no internal detail.
 - The visitor can only send the fault switch. The key is a server-side secret on a free quota.
+
+## 4c. Opening page (added 2026-12-24)
+Purpose: a visitor presses one button and sees the live run without a terminal. Files: `home/` (page, stream reader, build script) → `index.html`. Tests: tests/test_home.py.
+- G: a run is streaming. T: events show at least 0.25 seconds apart; a permission change is held for 1.2 seconds; revoke and rollback show together.
+- G: no event for 8 seconds. T: "Waiting for the model" shows, and goes away on the next event.
+- G: the stream reports an error, answers with a non-200 status, ends without `done`, drops, or is silent for 90 seconds. T: the list is cleared and a saved real run plays, labelled as a recording with its date and with the reason the live run stopped. Live and recorded events are never mixed.
+- The ticket texts and the recordings are read from `agent/` at build time; nothing is typed twice.
 
 ## 5. Non-goals
 - Undoing irreversible external actions such as a payment already made. Rollback only withdraws permissions; payments are stopped by the limit check before execution.

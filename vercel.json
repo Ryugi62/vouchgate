@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {"api/run.py": {"maxDuration": 300}},
-  "redirects": [{"source": "/", "destination": "/console/", "permanent": false}]
+  "functions": {"api/run.py": {"maxDuration": 300}}
 }

@@ -1,4 +1,4 @@
-"""sc-0122: 빌드 창 전 코드와의 일치율 — 이 저장소 domain·agent·api·console·tests 코드 줄(공백·주석 제외) 중
+"""sc-0122: 빌드 창 전 코드와의 일치율 — 이 저장소 domain·agent·api·console·home·tests 코드 줄(공백·주석 제외) 중
 빌드 창(12/01) 전부터 있던 작성자의 옛 파이썬 코드(환경 변수 OLD_CODE_DIR)에 같은 줄이 있는 비율. 짧은 줄(≤20자: import·return 등 흔한 줄)은 제외."""
 import os, pathlib, sys
 R = pathlib.Path(__file__).resolve().parents[1]
@@ -8,7 +8,7 @@ def lines(p):
         s = l.strip()
         if s and not s.startswith("#") and len(s) > 20: out.append(s)
     return out
-mine = [l for d in ("domain", "agent", "api", "console", "tests") for f in (R/d).glob("*.py") for l in lines(f)]
+mine = [l for d in ("domain", "agent", "api", "console", "home", "tests") for f in (R/d).glob("*.py") for l in lines(f)]
 old = set()
 for f in pathlib.Path(os.environ["OLD_CODE_DIR"]).rglob("*.py"):
     try: old.update(lines(f))

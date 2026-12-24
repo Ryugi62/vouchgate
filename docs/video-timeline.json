@@ -1,55 +1,75 @@
 {
- "intro_end_s": 12,
- "live_start_s": 20,
+ "intro_end_s": 10,
+ "agent_run": {
+  "start_s": 10,
+  "end_s": 33.96,
+  "address": "https://vouchgate.vercel.app/",
+  "edited": false,
+  "marks_s": {
+   "click": 14.0,
+   "ticket1": 14.8,
+   "ticket2": 17.27,
+   "ticket3": 20.61,
+   "promote": 22.19,
+   "ticket4": 23.4,
+   "ticket5": 24.67,
+   "injected": 24.93,
+   "audit": 25.71,
+   "rollback": 25.97,
+   "ticket6": 27.25,
+   "refused": 27.76,
+   "done": 28.54
+  }
+ },
  "live_lines": [
   {
    "line": "PROMOTE refund-bot -> level 1 (approved by loose-checker)",
-   "at_s": 20
+   "at_s": 60.96
   },
   {
    "line": "WRONG-PASS event 3: loose-checker said PASS, ground truth FAIL",
-   "at_s": 28
+   "at_s": 65.96
   },
   {
    "line": "WRONG-PASS event 5: loose-checker said PASS, ground truth FAIL",
-   "at_s": 36
+   "at_s": 70.96
   },
   {
    "line": "AUDIT loose-checker: 2/5 audited PASS were wrong = 40% > budget 10%",
-   "at_s": 44
+   "at_s": 75.96
   },
   {
    "line": "REVOKE loose-checker loses approval rights",
-   "at_s": 52
+   "at_s": 80.96
   },
   {
    "line": "ROLLBACK 1 promotion approved by loose-checker: refund-bot level now 0",
-   "at_s": 60
+   "at_s": 85.96
   },
   {
    "line": "REFUSED {\"agent\": \"refund-bot\", \"amount\": 120, \"level\": 0, \"limit\": 0, \"reason\": \"over_limit\"}",
-   "at_s": 68
+   "at_s": 90.96
   }
  ],
- "duration_s": 150,
+ "duration_s": 141.96,
  "takes": [
   {
    "take": 1,
    "rc": 0,
    "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
-   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+   "mp4_sha256": "e536726fc7b87c66b7b32ce8eb4ea0da5bb539beeac4533f40ea24397448769f"
   },
   {
    "take": 2,
    "rc": 0,
    "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
-   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+   "mp4_sha256": "e536726fc7b87c66b7b32ce8eb4ea0da5bb539beeac4533f40ea24397448769f"
   },
   {
    "take": 3,
    "rc": 0,
    "stdout_sha256": "1142e43890347b3bf0230cc52db07e4e5ea3e6d91fecb9ef3cc0b2bb1ce09e41",
-   "mp4_sha256": "c737f818d03e018f268f5494f0a3a2dd1fc54073ffbc3842bf4dca2a88951e62"
+   "mp4_sha256": "e536726fc7b87c66b7b32ce8eb4ea0da5bb539beeac4533f40ea24397448769f"
   }
  ]
 }
